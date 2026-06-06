@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>api-proxy dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header>
+            <h1>🔍 api-proxy dashboard</h1>
+            <div class="header-stats">
+                <span id="stat-total">0</span> requests,
+                <span id="stat-success" class="stat-success">0</span> ok,
+                <span id="stat-errors" class="stat-error">0</span> errors,
+                avg <span id="stat-avg-dur">0</span>ms
+            </div>
+            <label class="auto-refresh-toggle">
+                <input type="checkbox" id="auto-refresh" checked>
+                Auto-refresh (5s)
+            </label>
+        </header>
+
+        <!-- Filters -->
+        <section class="filters">
+            <input type="text" id="filter-path" placeholder="Filter by path..." class="filter-input">
+            <select id="filter-method" class="filter-select">
+                <option value="">All Methods</option>
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+                <option value="PATCH">PATCH</option>
+            </select>
+            <input type="number" id="filter-status" placeholder="Status code" class="filter-input filter-status" min="100" max="599">
+            <button id="btn-refresh" class="btn" title="Refresh now">⟳ Refresh</button>
+            <button id="btn-clear-filters" class="btn btn-secondary" title="Clear all filters">✕ Clear</button>
+        </section>
+
+        <!-- Log table -->
+        <section class="table-wrapper">
+            <table id="log-table">
+                <thead>
+                    <tr>
+                        <th class="col-time">Time</th>
+                        <th class="col-method">Method</th>
+                        <th class="col-path">Path</th>
+                        <th class="col-target">Target</th>
+                        <th class="col-status">Status</th>
+                        <th class="col-dur">Duration</th>
+                        <th class="col-action"></th>
+                    </tr>
+                </thead>
+                <tbody id="log-tbody">
+                    <tr class="empty-row"><td colspan="7">No requests yet. Send a request through the proxy to see it here.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Pagination -->
+        <section class="pagination" id="pagination">
+            <button id="btn-prev" class="btn btn-small" disabled>← Prev</button>
+            <span id="page-info">Page 1</span>
+            <button id="btn-next" class="btn btn-small" disabled>Next →</button>
+        </section>
+
+        <!-- Detail overlay -->
+        <div id="detail-overlay" class="hidden">
+            <div id="detail-modal">
+                <div class="detail-header">
+                    <h2>Request Detail</h2>
+                    <div class="detail-meta">
+                        <span id="detail-id"></span>
+                        <span id="detail-time"></span>
+                        <span id="detail-duration"></span>
+                        <span id="detail-target-url" class="detail-target"></span>
+                    </div>
+                    <button id="btn-close-detail" class="btn btn-close" title="Close">✕</button>
+                </div>
+
+                <div class="detail-body">
+                    <section class="detail-section">
+                        <div class="section-header">
+                            <h3 class="section-toggle" data-target="detail-req-headers-content">
+                                ▼ Request Headers
+                            </h3>
+                            <button class="copy-btn" data-copy-target="detail-req-headers-content" title="Copy to clipboard">📋</button>
+                        </div>
+                        <pre id="detail-req-headers-content" class="detail-content"></pre>
+                    </section>
+
+                    <section class="detail-section">
+                        <div class="section-header">
+                            <h3 class="section-toggle" data-target="detail-req-body-content">
+                                ▼ Request Body
+                            </h3>
+                            <button class="copy-btn" data-copy-target="detail-req-body-content" title="Copy to clipboard">📋</button>
+                        </div>
+                        <pre id="detail-req-body-content" class="detail-content"></pre>
+                    </section>
+
+                    <section class="detail-section">
+                        <div class="section-header">
+                            <h3 class="section-toggle" data-target="detail-resp-headers-content">
+                                ▼ Response Headers
+                            </h3>
+                            <button class="copy-btn" data-copy-target="detail-resp-headers-content" title="Copy to clipboard">📋</button>
+                        </div>
+                        <div class="detail-status-line">
+                            Status: <strong id="detail-status-code"></strong>
+                        </div>
+                        <pre id="detail-resp-headers-content" class="detail-content"></pre>
+                    </section>
+
+                    <section class="detail-section">
+                        <div class="section-header">
+                            <h3 class="section-toggle" data-target="detail-resp-body-content">
+                                ▼ Response Body
+                            </h3>
+                            <button class="copy-btn" data-copy-target="detail-resp-body-content" title="Copy to clipboard">📋</button>
+                        </div>
+                        <pre id="detail-resp-body-content" class="detail-content"></pre>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
